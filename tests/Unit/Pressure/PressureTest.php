@@ -4,8 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Pressure;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
-use PrinsFrank\ArithmeticOperationsFloatingPoint\ArithmeticOperationsFloatingPoint;
 use PrinsFrank\MeasurementUnit\Pressure\Bar;
 use PrinsFrank\MeasurementUnit\Pressure\Hectopascal;
 use PrinsFrank\MeasurementUnit\Pressure\Kilopascal;
@@ -26,34 +24,7 @@ class PressureTest extends TestCase
     /**
      * @covers ::__construct
      */
-    public function testConstructWithSuppliedArithmeticOperationsInstance(): void
-    {
-        $arithmeticOperations   = $this->createMock(ArithmeticOperations::class);
-        $pressure               = new class (42.0, $arithmeticOperations) extends Pressure {
-            public static function getSymbol(): string
-            {
-                return 'unit';
-            }
-
-            public static function fromPascalValue(float $value, ArithmeticOperations $arithmeticOperations): PressureInterface
-            {
-                return new self($value, $arithmeticOperations);
-            }
-
-            public function toPascalValue(): float
-            {
-                return 21.0;
-            }
-        };
-
-        static::assertSame(42.0, $pressure->value);
-        static::assertSame($arithmeticOperations, $pressure->arithmeticOperations);
-    }
-
-    /**
-     * @covers ::__construct
-     */
-    public function testConstructWithoutSuppliedArithmeticOperationsInstance(): void
+    public function testConstruct(): void
     {
         $pressure = new class (42.0) extends Pressure {
             public static function getSymbol(): string
@@ -61,9 +32,9 @@ class PressureTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromPascalValue(float $value, ArithmeticOperations $arithmeticOperations): PressureInterface
+            public static function fromPascalValue(float $value): PressureInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toPascalValue(): float
@@ -73,7 +44,6 @@ class PressureTest extends TestCase
         };
 
         static::assertSame(42.0, $pressure->value);
-        static::assertInstanceOf(ArithmeticOperationsFloatingPoint::class, $pressure->arithmeticOperations);
     }
 
     /**
@@ -90,21 +60,15 @@ class PressureTest extends TestCase
      */
     public function testToUnit(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::exactly(8))
-            ->method('divide')
-            ->willReturn(33.0);
-
-        $pressure = new class (42.0, $arithmeticOperations) extends Pressure {
+        $pressure = new class (42.0) extends Pressure {
             public static function getSymbol(): string
             {
                 return '';
             }
 
-            public static function fromPascalValue(float $value, ArithmeticOperations $arithmeticOperations): PressureInterface
+            public static function fromPascalValue(float $value): PressureInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toPascalValue(): float
@@ -113,15 +77,16 @@ class PressureTest extends TestCase
             }
         };
 
-        static::assertEquals(new Bar(33.0, $arithmeticOperations), $pressure->toBar());
-        static::assertEquals(new Hectopascal(33.0, $arithmeticOperations), $pressure->toHectopascal());
-        static::assertEquals(new Kilopascal(33.0, $arithmeticOperations), $pressure->toKilopascal());
-        static::assertEquals(new Millibar(33.0, $arithmeticOperations), $pressure->toMillibar());
-        static::assertEquals(new MillimetreOfMercury(33.0, $arithmeticOperations), $pressure->toMillimetreOfMercury());
-        static::assertEquals(new Pascal(21.0, $arithmeticOperations), $pressure->toPascal());
-        static::assertEquals(new PoundPerSquareInch(33.0, $arithmeticOperations), $pressure->toPoundPerSquareInch());
-        static::assertEquals(new StandardAtmosphere(33.0, $arithmeticOperations), $pressure->toStandardAtmosphere());
-        static::assertEquals(new Torr(33.0, $arithmeticOperations), $pressure->toTorr());
+        static::assertInstanceOf(Bar::class, $pressure->toBar());
+        static::assertInstanceOf(Hectopascal::class, $pressure->toHectopascal());
+        static::assertInstanceOf(Kilopascal::class, $pressure->toKilopascal());
+        static::assertInstanceOf(Millibar::class, $pressure->toMillibar());
+        static::assertInstanceOf(MillimetreOfMercury::class, $pressure->toMillimetreOfMercury());
+        static::assertInstanceOf(Pascal::class, $pressure->toPascal());
+        static::assertEqualsWithDelta(21.0, $pressure->toPascal()->getValue(), 0.000001);
+        static::assertInstanceOf(PoundPerSquareInch::class, $pressure->toPoundPerSquareInch());
+        static::assertInstanceOf(StandardAtmosphere::class, $pressure->toStandardAtmosphere());
+        static::assertInstanceOf(Torr::class, $pressure->toTorr());
     }
 
     /**
@@ -135,9 +100,9 @@ class PressureTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromPascalValue(float $value, ArithmeticOperations $arithmeticOperations): PressureInterface
+            public static function fromPascalValue(float $value): PressureInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toPascalValue(): float

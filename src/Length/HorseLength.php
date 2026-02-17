@@ -3,19 +3,21 @@ declare(strict_types=1);
 
 namespace PrinsFrank\MeasurementUnit\Length;
 
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
+use Brick\Math\BigRational;
 
 class HorseLength extends Length
 {
     protected static string $defaultSymbol = 'hl';
 
-    public static function fromMeterValue(float $value, ArithmeticOperations $arithmeticOperations): self
+    public static function fromMeterValue(float $value): self
     {
-        return new self($arithmeticOperations->divide($value, 2.4), $arithmeticOperations);
+        return new self(
+            BigRational::of($value)->dividedBy('2.4')->toFloat()
+        );
     }
 
     public function toMeterValue(): float
     {
-        return $this->arithmeticOperations->multiply($this->value, 2.4);
+        return BigRational::of($this->value)->multipliedBy('2.4')->toFloat();
     }
 }

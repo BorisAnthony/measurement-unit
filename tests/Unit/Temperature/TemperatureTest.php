@@ -4,8 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Temperature;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
-use PrinsFrank\ArithmeticOperationsFloatingPoint\ArithmeticOperationsFloatingPoint;
 use PrinsFrank\MeasurementUnit\Temperature\Celsius;
 use PrinsFrank\MeasurementUnit\Temperature\Fahrenheit;
 use PrinsFrank\MeasurementUnit\Temperature\Kelvin;
@@ -21,34 +19,7 @@ class TemperatureTest extends TestCase
     /**
      * @covers ::__construct
      */
-    public function testConstructWithSuppliedArithmeticOperationsInstance(): void
-    {
-        $arithmeticOperations      = $this->createMock(ArithmeticOperations::class);
-        $temperature               = new class (42.0, $arithmeticOperations) extends Temperature {
-            public static function getSymbol(): string
-            {
-                return 'unit';
-            }
-
-            public static function fromKelvinValue(float $value, ArithmeticOperations $arithmeticOperations): TemperatureInterface
-            {
-                return new self($value, $arithmeticOperations);
-            }
-
-            public function toKelvinValue(): float
-            {
-                return 21.0;
-            }
-        };
-
-        static::assertSame(42.0, $temperature->value);
-        static::assertSame($arithmeticOperations, $temperature->arithmeticOperations);
-    }
-
-    /**
-     * @covers ::__construct
-     */
-    public function testConstructWithoutSuppliedArithmeticOperationsInstance(): void
+    public function testConstruct(): void
     {
         $temperature = new class (42.0) extends Temperature {
             public static function getSymbol(): string
@@ -56,9 +27,9 @@ class TemperatureTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromKelvinValue(float $value, ArithmeticOperations $arithmeticOperations): TemperatureInterface
+            public static function fromKelvinValue(float $value): TemperatureInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toKelvinValue(): float
@@ -68,7 +39,6 @@ class TemperatureTest extends TestCase
         };
 
         static::assertSame(42.0, $temperature->value);
-        static::assertInstanceOf(ArithmeticOperationsFloatingPoint::class, $temperature->arithmeticOperations);
     }
 
     /**
@@ -80,27 +50,15 @@ class TemperatureTest extends TestCase
      */
     public function testToUnit(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::exactly(2))
-            ->method('subtract')
-            ->willReturn(33.0);
-        $arithmeticOperations->expects(self::exactly(2))
-            ->method('multiply')
-            ->willReturn(33.0);
-        $arithmeticOperations->expects(self::exactly(2))
-            ->method('divide')
-            ->willReturn(33.0);
-
-        $temperature = new class (42.0, $arithmeticOperations) extends Temperature {
+        $temperature = new class (42.0) extends Temperature {
             public static function getSymbol(): string
             {
                 return '';
             }
 
-            public static function fromKelvinValue(float $value, ArithmeticOperations $arithmeticOperations): TemperatureInterface
+            public static function fromKelvinValue(float $value): TemperatureInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toKelvinValue(): float
@@ -109,10 +67,11 @@ class TemperatureTest extends TestCase
             }
         };
 
-        static::assertEquals(new Celsius(33.0, $arithmeticOperations), $temperature->toCelsius());
-        static::assertEquals(new Fahrenheit(33.0, $arithmeticOperations), $temperature->toFahrenheit());
-        static::assertEquals(new Kelvin(21.0, $arithmeticOperations), $temperature->toKelvin());
-        static::assertEquals(new Rankine(33.0, $arithmeticOperations), $temperature->toRankine());
+        static::assertInstanceOf(Celsius::class, $temperature->toCelsius());
+        static::assertInstanceOf(Fahrenheit::class, $temperature->toFahrenheit());
+        static::assertInstanceOf(Kelvin::class, $temperature->toKelvin());
+        static::assertEqualsWithDelta(21.0, $temperature->toKelvin()->getValue(), 0.000001);
+        static::assertInstanceOf(Rankine::class, $temperature->toRankine());
     }
 
     /**
@@ -126,9 +85,9 @@ class TemperatureTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromKelvinValue(float $value, ArithmeticOperations $arithmeticOperations): TemperatureInterface
+            public static function fromKelvinValue(float $value): TemperatureInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toKelvinValue(): float

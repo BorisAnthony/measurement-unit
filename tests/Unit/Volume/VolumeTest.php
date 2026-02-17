@@ -4,8 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Volume;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
-use PrinsFrank\ArithmeticOperationsFloatingPoint\ArithmeticOperationsFloatingPoint;
 use PrinsFrank\MeasurementUnit\Volume\CubicInch;
 use PrinsFrank\MeasurementUnit\Volume\CubicMeter;
 use PrinsFrank\MeasurementUnit\Volume\CubicYard;
@@ -26,35 +24,7 @@ class VolumeTest extends TestCase
     /**
      * @covers ::__construct
      */
-    public function testConstructWithSuppliedArithmeticOperationsInstance(): void
-    {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $volume               = new class (42.0, $arithmeticOperations) extends Volume {
-            public static function getSymbol(): string
-            {
-                return 'unit';
-            }
-
-            public static function fromCubicMeterValue(float $value, ArithmeticOperations $arithmeticOperations): VolumeInterface
-            {
-                return new self($value, $arithmeticOperations);
-            }
-
-            public function toCubicMeterValue(): float
-            {
-                return 21.0;
-            }
-        };
-
-        static::assertSame(42.0, $volume->value);
-        static::assertSame($arithmeticOperations, $volume->arithmeticOperations);
-    }
-
-    /**
-     * @covers ::__construct
-     */
-    public function testConstructWithoutSuppliedArithmeticOperationsInstance(): void
+    public function testConstruct(): void
     {
         $volume = new class (42.0) extends Volume {
             public static function getSymbol(): string
@@ -62,9 +32,9 @@ class VolumeTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromCubicMeterValue(float $value, ArithmeticOperations $arithmeticOperations): VolumeInterface
+            public static function fromCubicMeterValue(float $value): VolumeInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toCubicMeterValue(): float
@@ -74,7 +44,6 @@ class VolumeTest extends TestCase
         };
 
         static::assertSame(42.0, $volume->value);
-        static::assertInstanceOf(ArithmeticOperationsFloatingPoint::class, $volume->arithmeticOperations);
     }
 
     /**
@@ -91,21 +60,15 @@ class VolumeTest extends TestCase
      */
     public function testToUnit(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::exactly(8))
-            ->method('divide')
-            ->willReturn(33.0);
-
-        $volume = new class (42.0, $arithmeticOperations) extends Volume {
+        $volume = new class (42.0) extends Volume {
             public static function getSymbol(): string
             {
                 return '';
             }
 
-            public static function fromCubicMeterValue(float $value, ArithmeticOperations $arithmeticOperations): VolumeInterface
+            public static function fromCubicMeterValue(float $value): VolumeInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toCubicMeterValue(): float
@@ -114,15 +77,16 @@ class VolumeTest extends TestCase
             }
         };
 
-        static::assertEquals(new CubicInch(33.0, $arithmeticOperations), $volume->toCubicInch());
-        static::assertEquals(new CubicMeter(21.0, $arithmeticOperations), $volume->toCubicMeter());
-        static::assertEquals(new CubicYard(33.0, $arithmeticOperations), $volume->toCubicYard());
-        static::assertEquals(new FluidDram(33.0, $arithmeticOperations), $volume->toFluidDram());
-        static::assertEquals(new FluidOunce(33.0, $arithmeticOperations), $volume->toFluidOunce());
-        static::assertEquals(new Liter(33.0, $arithmeticOperations), $volume->toLiter());
-        static::assertEquals(new Pint(33.0, $arithmeticOperations), $volume->toPint());
-        static::assertEquals(new Quart(33.0, $arithmeticOperations), $volume->toQuart());
-        static::assertEquals(new TableSpoon(33.0, $arithmeticOperations), $volume->toTableSpoon());
+        static::assertInstanceOf(CubicInch::class, $volume->toCubicInch());
+        static::assertInstanceOf(CubicMeter::class, $volume->toCubicMeter());
+        static::assertEqualsWithDelta(21.0, $volume->toCubicMeter()->getValue(), 0.000001);
+        static::assertInstanceOf(CubicYard::class, $volume->toCubicYard());
+        static::assertInstanceOf(FluidDram::class, $volume->toFluidDram());
+        static::assertInstanceOf(FluidOunce::class, $volume->toFluidOunce());
+        static::assertInstanceOf(Liter::class, $volume->toLiter());
+        static::assertInstanceOf(Pint::class, $volume->toPint());
+        static::assertInstanceOf(Quart::class, $volume->toQuart());
+        static::assertInstanceOf(TableSpoon::class, $volume->toTableSpoon());
     }
 
     /**
@@ -136,9 +100,9 @@ class VolumeTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromCubicMeterValue(float $value, ArithmeticOperations $arithmeticOperations): VolumeInterface
+            public static function fromCubicMeterValue(float $value): VolumeInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toCubicMeterValue(): float

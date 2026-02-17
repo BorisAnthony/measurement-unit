@@ -4,8 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Speed;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
-use PrinsFrank\ArithmeticOperationsFloatingPoint\ArithmeticOperationsFloatingPoint;
 use PrinsFrank\MeasurementUnit\Speed\KilometerPerHour;
 use PrinsFrank\MeasurementUnit\Speed\Knot;
 use PrinsFrank\MeasurementUnit\Speed\MeterPerSecond;
@@ -21,35 +19,7 @@ class SpeedTest extends TestCase
     /**
      * @covers ::__construct
      */
-    public function testConstructWithSuppliedArithmeticOperationsInstance(): void
-    {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $speed                = new class (42.0, $arithmeticOperations) extends Speed {
-            public static function getSymbol(): string
-            {
-                return 'unit';
-            }
-
-            public static function fromMeterPerSecondValue(float $value, ArithmeticOperations $arithmeticOperations): SpeedInterface
-            {
-                return new self($value, $arithmeticOperations);
-            }
-
-            public function toMeterPerSecondValue(): float
-            {
-                return 21.0;
-            }
-        };
-
-        static::assertSame(42.0, $speed->value);
-        static::assertSame($arithmeticOperations, $speed->arithmeticOperations);
-    }
-
-    /**
-     * @covers ::__construct
-     */
-    public function testConstructWithoutSuppliedArithmeticOperationsInstance(): void
+    public function testConstruct(): void
     {
         $speed = new class (42.0) extends Speed {
             public static function getSymbol(): string
@@ -57,9 +27,9 @@ class SpeedTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromMeterPerSecondValue(float $value, ArithmeticOperations $arithmeticOperations): SpeedInterface
+            public static function fromMeterPerSecondValue(float $value): SpeedInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toMeterPerSecondValue(): float
@@ -69,7 +39,6 @@ class SpeedTest extends TestCase
         };
 
         static::assertSame(42.0, $speed->value);
-        static::assertInstanceOf(ArithmeticOperationsFloatingPoint::class, $speed->arithmeticOperations);
     }
 
     /**
@@ -81,21 +50,15 @@ class SpeedTest extends TestCase
      */
     public function testToUnit(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::exactly(3))
-            ->method('divide')
-            ->willReturn(33.0);
-
-        $speed = new class (42.0, $arithmeticOperations) extends Speed {
+        $speed = new class (42.0) extends Speed {
             public static function getSymbol(): string
             {
                 return '';
             }
 
-            public static function fromMeterPerSecondValue(float $value, ArithmeticOperations $arithmeticOperations): SpeedInterface
+            public static function fromMeterPerSecondValue(float $value): SpeedInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toMeterPerSecondValue(): float
@@ -104,10 +67,11 @@ class SpeedTest extends TestCase
             }
         };
 
-        static::assertEquals(new KilometerPerHour(33.0, $arithmeticOperations), $speed->toKilometerPerHour());
-        static::assertEquals(new MeterPerSecond(21.0, $arithmeticOperations), $speed->toMeterPerSecond());
-        static::assertEquals(new MilesPerHour(33.0, $arithmeticOperations), $speed->toMilesPerHour());
-        static::assertEquals(new Knot(33.0, $arithmeticOperations), $speed->toKnot());
+        static::assertInstanceOf(KilometerPerHour::class, $speed->toKilometerPerHour());
+        static::assertInstanceOf(MeterPerSecond::class, $speed->toMeterPerSecond());
+        static::assertEqualsWithDelta(21.0, $speed->toMeterPerSecond()->getValue(), 0.000001);
+        static::assertInstanceOf(MilesPerHour::class, $speed->toMilesPerHour());
+        static::assertInstanceOf(Knot::class, $speed->toKnot());
     }
 
     /**
@@ -121,9 +85,9 @@ class SpeedTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromMeterPerSecondValue(float $value, ArithmeticOperations $arithmeticOperations): SpeedInterface
+            public static function fromMeterPerSecondValue(float $value): SpeedInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toMeterPerSecondValue(): float

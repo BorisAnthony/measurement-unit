@@ -4,8 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Angle;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
-use PrinsFrank\ArithmeticOperationsFloatingPoint\ArithmeticOperationsFloatingPoint;
 use PrinsFrank\MeasurementUnit\Angle\Degree;
 use PrinsFrank\MeasurementUnit\Angle\Radian;
 use PrinsFrank\MeasurementUnit\Angle\Angle;
@@ -19,34 +17,7 @@ class AngleTest extends TestCase
     /**
      * @covers ::__construct
      */
-    public function testConstructWithSuppliedArithmeticOperationsInstance(): void
-    {
-        $arithmeticOperations      = $this->createMock(ArithmeticOperations::class);
-        $angle                     = new class (42.0, $arithmeticOperations) extends Angle {
-            public static function getSymbol(): string
-            {
-                return 'unit';
-            }
-
-            public static function fromRadianValue(float $value, ArithmeticOperations $arithmeticOperations): AngleInterface
-            {
-                return new self($value, $arithmeticOperations);
-            }
-
-            public function toRadianValue(): float
-            {
-                return 0.733038;
-            }
-        };
-
-        static::assertSame(42.0, $angle->value);
-        static::assertSame($arithmeticOperations, $angle->arithmeticOperations);
-    }
-
-    /**
-     * @covers ::__construct
-     */
-    public function testConstructWithoutSuppliedArithmeticOperationsInstance(): void
+    public function testConstruct(): void
     {
         $angle = new class (42.0) extends Angle {
             public static function getSymbol(): string
@@ -54,9 +25,9 @@ class AngleTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromRadianValue(float $value, ArithmeticOperations $arithmeticOperations): AngleInterface
+            public static function fromRadianValue(float $value): AngleInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toRadianValue(): float
@@ -66,7 +37,6 @@ class AngleTest extends TestCase
         };
 
         static::assertSame(42.0, $angle->value);
-        static::assertInstanceOf(ArithmeticOperationsFloatingPoint::class, $angle->arithmeticOperations);
     }
 
     /**
@@ -76,18 +46,15 @@ class AngleTest extends TestCase
      */
     public function testToUnit(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-
-        $angle = new class (42.0, $arithmeticOperations) extends Angle {
+        $angle = new class (42.0) extends Angle {
             public static function getSymbol(): string
             {
                 return '';
             }
 
-            public static function fromRadianValue(float $value, ArithmeticOperations $arithmeticOperations): AngleInterface
+            public static function fromRadianValue(float $value): AngleInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toRadianValue(): float
@@ -96,8 +63,9 @@ class AngleTest extends TestCase
             }
         };
 
-        static::assertEquals(new Degree(1203.2113697747288, $arithmeticOperations), $angle->toDegree());
-        static::assertEquals(new Radian(21.0, $arithmeticOperations), $angle->toRadian());
+        static::assertInstanceOf(Degree::class, $angle->toDegree());
+        static::assertInstanceOf(Radian::class, $angle->toRadian());
+        static::assertEqualsWithDelta(21.0, $angle->toRadian()->getValue(), 0.000001);
     }
 
     /**
@@ -111,9 +79,9 @@ class AngleTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromRadianValue(float $value, ArithmeticOperations $arithmeticOperations): AngleInterface
+            public static function fromRadianValue(float $value): AngleInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toRadianValue(): float

@@ -3,19 +3,21 @@ declare(strict_types=1);
 
 namespace PrinsFrank\MeasurementUnit\Speed;
 
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
+use Brick\Math\BigRational;
 
 class MilesPerHour extends Speed
 {
     protected static string $defaultSymbol = 'mph';
 
-    public static function fromMeterPerSecondValue(float $value, ArithmeticOperations $arithmeticOperations): self
+    public static function fromMeterPerSecondValue(float $value): self
     {
-        return new self($arithmeticOperations->divide($value, 0.44704), $arithmeticOperations);
+        return new self(
+            BigRational::of($value)->dividedBy('0.44704')->toFloat()
+        );
     }
 
     public function toMeterPerSecondValue(): float
     {
-        return $this->arithmeticOperations->multiply($this->value, 0.44704);
+        return BigRational::of($this->value)->multipliedBy('0.44704')->toFloat();
     }
 }

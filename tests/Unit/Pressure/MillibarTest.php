@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Pressure;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Pressure\Millibar;
 
 /**
@@ -25,17 +24,8 @@ class MillibarTest extends TestCase
      */
     public function testFromPascalValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('divide')
-            ->with(42.0, 100)
-            ->willReturn(0.42);
-
-        static::assertEquals(
-            new Millibar(0.42, $arithmeticOperations),
-            Millibar::fromPascalValue(42.0, $arithmeticOperations)
-        );
+        $millibar = Millibar::fromPascalValue(42.0);
+        static::assertEqualsWithDelta(0.42, $millibar->getValue(), 0.000001);
     }
 
     /**
@@ -43,13 +33,6 @@ class MillibarTest extends TestCase
      */
     public function testToPascalValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('multiply')
-            ->with(42.0, 100)
-            ->willReturn(4200.0);
-
-        static::assertSame(4200.0, (new Millibar(42.0, $arithmeticOperations))->toPascalValue());
+        static::assertEqualsWithDelta(4200.0, (new Millibar(42.0))->toPascalValue(), 0.000001);
     }
 }

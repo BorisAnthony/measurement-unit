@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Speed;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Speed\Knot;
 
 /**
@@ -25,17 +24,8 @@ class KnotTest extends TestCase
      */
     public function testFromMeterPerSecondValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('divide')
-            ->with(42.0, 0.514444)
-            ->willReturn(81.6415392151);
-
-        static::assertEquals(
-            new Knot(81.6415392151, $arithmeticOperations),
-            Knot::fromMeterPerSecondValue(42.0, $arithmeticOperations)
-        );
+        $knot = Knot::fromMeterPerSecondValue(42.0);
+        static::assertEqualsWithDelta(81.6415392151, $knot->getValue(), 0.000001);
     }
 
     /**
@@ -43,13 +33,6 @@ class KnotTest extends TestCase
      */
     public function testToMeterPerSecondValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('multiply')
-            ->with(42.0, 0.514444)
-            ->willReturn(21.606648);
-
-        static::assertSame(21.606648, (new Knot(42.0, $arithmeticOperations))->toMeterPerSecondValue());
+        static::assertEqualsWithDelta(21.606648, (new Knot(42.0))->toMeterPerSecondValue(), 0.000001);
     }
 }

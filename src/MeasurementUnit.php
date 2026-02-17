@@ -4,12 +4,6 @@ declare(strict_types=1);
 
 namespace PrinsFrank\MeasurementUnit;
 
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
-use PrinsFrank\ArithmeticOperationsFloatingPoint\ArithmeticOperationsFloatingPoint;
-
-/**
- * @property-read ArithmeticOperations $arithmeticOperations The arithmetic operations implementation, never null after constructor
- */
 abstract class MeasurementUnit implements MeasurementUnitInterface
 {
     protected static string $defaultSymbol = 'unit';
@@ -18,10 +12,8 @@ abstract class MeasurementUnit implements MeasurementUnitInterface
 
     public function __construct(
         public readonly float $value,
-        public ?ArithmeticOperations $arithmeticOperations = null,
         ?string $symbol = null
     ) {
-        $this->arithmeticOperations ??= new ArithmeticOperationsFloatingPoint();
         $this->symbol = $symbol ?? static::$defaultSymbol;
     }
 

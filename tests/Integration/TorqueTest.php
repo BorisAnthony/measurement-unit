@@ -18,7 +18,7 @@ class TorqueTest extends TestCase
     /** @dataProvider torqueInstances */
     public function testReversibility(Torque $torque): void
     {
-        static::assertEqualsWithDelta($torque, $torque::fromNewtonMeterValue($torque->toNewtonMeterValue(), $torque->arithmeticOperations), 0.000001);
+        static::assertEqualsWithDelta($torque, $torque::fromNewtonMeterValue($torque->toNewtonMeterValue()), 0.000001);
     }
 
     /** @return iterable<class-string<Torque>, array<Torque>> */

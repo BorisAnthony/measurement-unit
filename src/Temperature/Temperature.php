@@ -35,7 +35,7 @@ abstract class Temperature extends MeasurementUnit implements TemperatureInterfa
     public function toUnit(string $fqn): Temperature
     {
         /** @var T $unit */
-        $unit = $fqn::fromKelvinValue($this->toKelvinValue(), $this->arithmeticOperations);
+        $unit = $fqn::fromKelvinValue($this->toKelvinValue());
 
         return $unit;
     }

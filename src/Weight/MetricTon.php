@@ -3,19 +3,21 @@ declare(strict_types=1);
 
 namespace PrinsFrank\MeasurementUnit\Weight;
 
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
+use Brick\Math\BigRational;
 
 class MetricTon extends Weight
 {
     protected static string $defaultSymbol = 't';
 
-    public static function fromKilogramValue(float $value, ArithmeticOperations $arithmeticOperations): self
+    public static function fromKilogramValue(float $value): self
     {
-        return new self($arithmeticOperations->divide($value, 1000), $arithmeticOperations);
+        return new self(
+            BigRational::of($value)->dividedBy('1000')->toFloat()
+        );
     }
 
     public function toKilogramValue(): float
     {
-        return $this->arithmeticOperations->multiply($this->value, 1000);
+        return BigRational::of($this->value)->multipliedBy('1000')->toFloat();
     }
 }

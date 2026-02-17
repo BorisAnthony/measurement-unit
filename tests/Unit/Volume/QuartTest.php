@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Volume;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Volume\Quart;
 
 /**
@@ -25,17 +24,8 @@ class QuartTest extends TestCase
      */
     public function testFromCubicMeterValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('divide')
-            ->with(42.0, 0.000946353)
-            ->willReturn(44380.9022637);
-
-        static::assertEquals(
-            new Quart(44380.9022637, $arithmeticOperations),
-            Quart::fromCubicMeterValue(42.0, $arithmeticOperations)
-        );
+        $quart = Quart::fromCubicMeterValue(42.0);
+        static::assertEqualsWithDelta(44380.9022637, $quart->getValue(), 0.01);
     }
 
     /**
@@ -43,13 +33,6 @@ class QuartTest extends TestCase
      */
     public function testToCubicMeterValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('multiply')
-            ->with(42.0, 0.000946353)
-            ->willReturn(0.039746826);
-
-        static::assertSame(0.039746826, (new Quart(42.0, $arithmeticOperations))->toCubicMeterValue());
+        static::assertEqualsWithDelta(0.039746826, (new Quart(42.0))->toCubicMeterValue(), 0.000001);
     }
 }

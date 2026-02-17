@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace PrinsFrank\MeasurementUnit\Percentage;
 
+use Brick\Math\BigRational;
+
 class Percent extends Percentage
 {
     protected static string $defaultSymbol = '%';
@@ -13,7 +15,7 @@ class Percent extends Percentage
      */
     public function toDecimal(): float
     {
-      return $this->toDecimalValue();
+        return $this->toDecimalValue();
     }
 
     /**
@@ -26,11 +28,9 @@ class Percent extends Percentage
         return 1 + $this->toDecimalValue();
     }
 
-
     // Percentage to Decimal DRY method
     private function toDecimalValue(): float
     {
-        return $this->arithmeticOperations->divide($this->value, 100);
+        return BigRational::of($this->value)->dividedBy(100)->toFloat();
     }
-
-  }
+}

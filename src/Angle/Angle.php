@@ -7,12 +7,11 @@ use PrinsFrank\MeasurementUnit\MeasurementUnit;
 
 abstract class Angle extends MeasurementUnit implements AngleInterface
 {
-
-
     public function toDegree(): Degree
     {
         return $this->toUnit(Degree::class);
     }
+
     public function toRadian(): Radian
     {
         return $this->toUnit(Radian::class);
@@ -26,7 +25,7 @@ abstract class Angle extends MeasurementUnit implements AngleInterface
     public function toUnit(string $fqn): Angle
     {
         /** @var T $unit */
-        $unit = $fqn::fromRadianValue($this->toRadianValue(), $this->arithmeticOperations);
+        $unit = $fqn::fromRadianValue($this->toRadianValue());
 
         return $unit;
     }

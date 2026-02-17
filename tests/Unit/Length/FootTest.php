@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Length;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Length\Foot;
 
 /**
@@ -25,17 +24,8 @@ class FootTest extends TestCase
      */
     public function testFromMeterValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('divide')
-            ->with(42.0, 0.3048)
-            ->willReturn(137.795275591);
-
-        static::assertEquals(
-            new Foot(137.795275591, $arithmeticOperations),
-            Foot::fromMeterValue(42.0, $arithmeticOperations)
-        );
+        $foot = Foot::fromMeterValue(42.0);
+        static::assertEqualsWithDelta(137.795275591, $foot->getValue(), 0.000001);
     }
 
     /**
@@ -43,13 +33,6 @@ class FootTest extends TestCase
      */
     public function testToMeterValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('multiply')
-            ->with(42.0, 0.3048)
-            ->willReturn(12.8016);
-
-        static::assertSame(12.8016, (new Foot(42.0, $arithmeticOperations))->toMeterValue());
+        static::assertEqualsWithDelta(12.8016, (new Foot(42.0))->toMeterValue(), 0.000001);
     }
 }

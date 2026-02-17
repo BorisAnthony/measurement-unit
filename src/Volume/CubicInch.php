@@ -3,19 +3,21 @@ declare(strict_types=1);
 
 namespace PrinsFrank\MeasurementUnit\Volume;
 
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
+use Brick\Math\BigRational;
 
 class CubicInch extends Volume
 {
     protected static string $defaultSymbol = 'in³';
 
-    public static function fromCubicMeterValue(float $value, ArithmeticOperations $arithmeticOperations): self
+    public static function fromCubicMeterValue(float $value): self
     {
-        return new self($arithmeticOperations->divide($value, 0.0000163871), $arithmeticOperations);
+        return new self(
+            BigRational::of($value)->dividedBy('0.0000163871')->toFloat()
+        );
     }
 
     public function toCubicMeterValue(): float
     {
-        return $this->arithmeticOperations->multiply($this->value, 0.0000163871);
+        return BigRational::of($this->value)->multipliedBy('0.0000163871')->toFloat();
     }
 }

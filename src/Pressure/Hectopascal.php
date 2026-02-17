@@ -3,19 +3,21 @@ declare(strict_types=1);
 
 namespace PrinsFrank\MeasurementUnit\Pressure;
 
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
+use Brick\Math\BigRational;
 
 class Hectopascal extends Pressure
 {
     protected static string $defaultSymbol = 'hPa';
 
-    public static function fromPascalValue(float $value, ArithmeticOperations $arithmeticOperations): self
+    public static function fromPascalValue(float $value): self
     {
-        return new self($arithmeticOperations->divide($value, 100), $arithmeticOperations);
+        return new self(
+            BigRational::of($value)->dividedBy('100')->toFloat()
+        );
     }
 
     public function toPascalValue(): float
     {
-        return $this->arithmeticOperations->multiply($this->value, 100);
+        return BigRational::of($this->value)->multipliedBy('100')->toFloat();
     }
 }

@@ -20,7 +20,7 @@ abstract class Torque extends MeasurementUnit implements TorqueInterface
     public function toUnit(string $fqn): Torque
     {
         /** @var T $unit */
-        $unit = $fqn::fromNewtonMeterValue($this->toNewtonMeterValue(), $this->arithmeticOperations);
+        $unit = $fqn::fromNewtonMeterValue($this->toNewtonMeterValue());
 
         return $unit;
     }

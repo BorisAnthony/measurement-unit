@@ -24,7 +24,7 @@ class SpeedTest extends TestCase
     /** @dataProvider speedInstances */
     public function testReversibility(Speed $speed): void
     {
-        static::assertEqualsWithDelta($speed, $speed::fromMeterPerSecondValue($speed->toMeterPerSecondValue(), $speed->arithmeticOperations), 0.000001);
+        static::assertEqualsWithDelta($speed, $speed::fromMeterPerSecondValue($speed->toMeterPerSecondValue()), 0.000001);
     }
 
     /** @return iterable<class-string<Speed>, array<Speed>> */

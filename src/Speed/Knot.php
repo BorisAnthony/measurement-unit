@@ -3,19 +3,21 @@ declare(strict_types=1);
 
 namespace PrinsFrank\MeasurementUnit\Speed;
 
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
+use Brick\Math\BigRational;
 
 class Knot extends Speed
 {
     protected static string $defaultSymbol = 'kn';
 
-    public static function fromMeterPerSecondValue(float $value, ArithmeticOperations $arithmeticOperations): self
+    public static function fromMeterPerSecondValue(float $value): self
     {
-        return new self($arithmeticOperations->divide($value, 0.514444), $arithmeticOperations);
+        return new self(
+            BigRational::of($value)->dividedBy('0.514444')->toFloat()
+        );
     }
 
     public function toMeterPerSecondValue(): float
     {
-        return $this->arithmeticOperations->multiply($this->value, 0.514444);
+        return BigRational::of($this->value)->multipliedBy('0.514444')->toFloat();
     }
 }

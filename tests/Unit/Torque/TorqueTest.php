@@ -4,8 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Torque;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
-use PrinsFrank\ArithmeticOperationsFloatingPoint\ArithmeticOperationsFloatingPoint;
 use PrinsFrank\MeasurementUnit\Torque\NewtonMeter;
 use PrinsFrank\MeasurementUnit\Torque\Torque;
 use PrinsFrank\MeasurementUnit\Torque\TorqueInterface;
@@ -18,35 +16,7 @@ class TorqueTest extends TestCase
     /**
      * @covers ::__construct
      */
-    public function testConstructWithSuppliedArithmeticOperationsInstance(): void
-    {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $torque               = new class (42.0, $arithmeticOperations) extends Torque {
-            public static function getSymbol(): string
-            {
-                return 'unit';
-            }
-
-            public static function fromNewtonMeterValue(float $value, ArithmeticOperations $arithmeticOperations): TorqueInterface
-            {
-                return new self($value, $arithmeticOperations);
-            }
-
-            public function toNewtonMeterValue(): float
-            {
-                return 21.0;
-            }
-        };
-
-        static::assertSame(42.0, $torque->value);
-        static::assertSame($arithmeticOperations, $torque->arithmeticOperations);
-    }
-
-    /**
-     * @covers ::__construct
-     */
-    public function testConstructWithoutSuppliedArithmeticOperationsInstance(): void
+    public function testConstruct(): void
     {
         $torque = new class (42.0) extends Torque {
             public static function getSymbol(): string
@@ -54,9 +24,9 @@ class TorqueTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromNewtonMeterValue(float $value, ArithmeticOperations $arithmeticOperations): TorqueInterface
+            public static function fromNewtonMeterValue(float $value): TorqueInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toNewtonMeterValue(): float
@@ -66,7 +36,6 @@ class TorqueTest extends TestCase
         };
 
         static::assertSame(42.0, $torque->value);
-        static::assertInstanceOf(ArithmeticOperationsFloatingPoint::class, $torque->arithmeticOperations);
     }
 
     /**
@@ -75,18 +44,15 @@ class TorqueTest extends TestCase
      */
     public function testToUnit(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-
-        $torque = new class (42.0, $arithmeticOperations) extends Torque {
+        $torque = new class (42.0) extends Torque {
             public static function getSymbol(): string
             {
                 return '';
             }
 
-            public static function fromNewtonMeterValue(float $value, ArithmeticOperations $arithmeticOperations): TorqueInterface
+            public static function fromNewtonMeterValue(float $value): TorqueInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toNewtonMeterValue(): float
@@ -95,7 +61,8 @@ class TorqueTest extends TestCase
             }
         };
 
-        static::assertEquals(new NewtonMeter(21.0, $arithmeticOperations), $torque->toNewtonMeter());
+        static::assertInstanceOf(NewtonMeter::class, $torque->toNewtonMeter());
+        static::assertEqualsWithDelta(21.0, $torque->toNewtonMeter()->getValue(), 0.000001);
     }
 
     /**
@@ -109,9 +76,9 @@ class TorqueTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromNewtonMeterValue(float $value, ArithmeticOperations $arithmeticOperations): TorqueInterface
+            public static function fromNewtonMeterValue(float $value): TorqueInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toNewtonMeterValue(): float

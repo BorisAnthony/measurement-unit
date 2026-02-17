@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Torque;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Torque\NewtonMeter;
 
 /**
@@ -25,13 +24,8 @@ class NewtonMeterTest extends TestCase
      */
     public function testFromNewtonMeter(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-
-        static::assertEquals(
-            new NewtonMeter(42.0, $arithmeticOperations),
-            NewtonMeter::fromNewtonMeterValue(42.0, $arithmeticOperations)
-        );
+        $newtonMeter = NewtonMeter::fromNewtonMeterValue(42.0);
+        static::assertEqualsWithDelta(42.0, $newtonMeter->getValue(), 0.000001);
     }
 
     /**
@@ -39,6 +33,6 @@ class NewtonMeterTest extends TestCase
      */
     public function testToNewtonMeter(): void
     {
-        static::assertSame(42.0, (new NewtonMeter(42.0, $this->createMock(ArithmeticOperations::class)))->toNewtonMeterValue());
+        static::assertSame(42.0, (new NewtonMeter(42.0))->toNewtonMeterValue());
     }
 }

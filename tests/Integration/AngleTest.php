@@ -20,7 +20,7 @@ class AngleTest extends TestCase
     /** @dataProvider angleInstances */
     public function testReversibility(Angle $angle): void
     {
-        static::assertEqualsWithDelta($angle, $angle::fromRadianValue($angle->toRadianValue(), $angle->arithmeticOperations), 0.000001);
+        static::assertEqualsWithDelta($angle, $angle::fromRadianValue($angle->toRadianValue()), 0.000001);
     }
 
     /** @return iterable<class-string<Angle>, array<Angle>> */

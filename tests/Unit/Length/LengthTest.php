@@ -4,8 +4,7 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Length;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
-use PrinsFrank\ArithmeticOperationsFloatingPoint\ArithmeticOperationsFloatingPoint;
+use PrinsFrank\MeasurementUnit\Length\Centimeter;
 use PrinsFrank\MeasurementUnit\Length\Fathom;
 use PrinsFrank\MeasurementUnit\Length\Foot;
 use PrinsFrank\MeasurementUnit\Length\Furlong;
@@ -15,6 +14,7 @@ use PrinsFrank\MeasurementUnit\Length\Kilometer;
 use PrinsFrank\MeasurementUnit\Length\Length;
 use PrinsFrank\MeasurementUnit\Length\LengthInterface;
 use PrinsFrank\MeasurementUnit\Length\Meter;
+use PrinsFrank\MeasurementUnit\Length\Millimeter;
 use PrinsFrank\MeasurementUnit\Length\StatuteMile;
 use PrinsFrank\MeasurementUnit\Length\NauticalMile;
 use PrinsFrank\MeasurementUnit\Length\SurveyMile;
@@ -29,36 +29,7 @@ class LengthTest extends TestCase
     /**
      * @covers ::__construct
      */
-    public function testConstructWithSuppliedArithmeticOperationsInstance(): void
-    {
-        $arithmeticOperations = $this->getMockBuilder(ArithmeticOperations::class)
-            ->disableOriginalConstructor()
-            ->getMock();
-        $length               = new class (42.0, $arithmeticOperations) extends Length {
-            public static function getSymbol(): string
-            {
-                return 'unit';
-            }
-
-            public static function fromMeterValue(float $value, ArithmeticOperations $arithmeticOperations): LengthInterface
-            {
-                return new self($value, $arithmeticOperations);
-            }
-
-            public function toMeterValue(): float
-            {
-                return 21.0;
-            }
-        };
-
-        static::assertSame(42.0, $length->value);
-        static::assertSame($arithmeticOperations, $length->arithmeticOperations);
-    }
-
-    /**
-     * @covers ::__construct
-     */
-    public function testConstructWithoutSuppliedArithmeticOperationsInstance(): void
+    public function testConstruct(): void
     {
         $length = new class (42.0) extends Length {
             public static function getSymbol(): string
@@ -66,9 +37,9 @@ class LengthTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromMeterValue(float $value, ArithmeticOperations $arithmeticOperations): LengthInterface
+            public static function fromMeterValue(float $value): LengthInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toMeterValue(): float
@@ -78,7 +49,6 @@ class LengthTest extends TestCase
         };
 
         static::assertSame(42.0, $length->value);
-        static::assertInstanceOf(ArithmeticOperationsFloatingPoint::class, $length->arithmeticOperations);
     }
 
     /**
@@ -98,21 +68,15 @@ class LengthTest extends TestCase
      */
     public function testToUnit(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::exactly(11))
-            ->method('divide')
-            ->willReturn(33.0);
-
-        $length = new class (42.0, $arithmeticOperations) extends Length {
+        $length = new class (42.0) extends Length {
             public static function getSymbol(): string
             {
                 return '';
             }
 
-            public static function fromMeterValue(float $value, ArithmeticOperations $arithmeticOperations): LengthInterface
+            public static function fromMeterValue(float $value): LengthInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toMeterValue(): float
@@ -121,18 +85,19 @@ class LengthTest extends TestCase
             }
         };
 
-        static::assertEquals(new Fathom(33.0, $arithmeticOperations), $length->toFathom());
-        static::assertEquals(new Foot(33.0, $arithmeticOperations), $length->toFoot());
-        static::assertEquals(new Furlong(33.0, $arithmeticOperations), $length->toFurlong());
-        static::assertEquals(new HorseLength(33.0, $arithmeticOperations), $length->toHorseLength());
-        static::assertEquals(new Inch(33.0, $arithmeticOperations), $length->toInch());
-        static::assertEquals(new Meter(21.0, $arithmeticOperations), $length->toMeter());
-        static::assertEquals(new StatuteMile(33.0, $arithmeticOperations), $length->toStatuteMile());
-        static::assertEquals(new NauticalMile(33.0, $arithmeticOperations), $length->toNauticalMile());
-        static::assertEquals(new SurveyMile(33.0, $arithmeticOperations), $length->toSurveyMile());
-        static::assertEquals(new Thou(33.0, $arithmeticOperations), $length->toThou());
-        static::assertEquals(new Yard(33.0, $arithmeticOperations), $length->toYard());
-        static::assertEquals(new Kilometer(33.0, $arithmeticOperations), $length->toKilometer());
+        static::assertInstanceOf(Fathom::class, $length->toFathom());
+        static::assertInstanceOf(Foot::class, $length->toFoot());
+        static::assertInstanceOf(Furlong::class, $length->toFurlong());
+        static::assertInstanceOf(HorseLength::class, $length->toHorseLength());
+        static::assertInstanceOf(Inch::class, $length->toInch());
+        static::assertInstanceOf(Meter::class, $length->toMeter());
+        static::assertEqualsWithDelta(21.0, $length->toMeter()->getValue(), 0.000001);
+        static::assertInstanceOf(StatuteMile::class, $length->toStatuteMile());
+        static::assertInstanceOf(NauticalMile::class, $length->toNauticalMile());
+        static::assertInstanceOf(SurveyMile::class, $length->toSurveyMile());
+        static::assertInstanceOf(Thou::class, $length->toThou());
+        static::assertInstanceOf(Yard::class, $length->toYard());
+        static::assertInstanceOf(Kilometer::class, $length->toKilometer());
     }
 
     /**
@@ -146,9 +111,9 @@ class LengthTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromMeterValue(float $value, ArithmeticOperations $arithmeticOperations): LengthInterface
+            public static function fromMeterValue(float $value): LengthInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toMeterValue(): float

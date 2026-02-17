@@ -4,8 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Time;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
-use PrinsFrank\ArithmeticOperationsFloatingPoint\ArithmeticOperationsFloatingPoint;
 use PrinsFrank\MeasurementUnit\Time\Day;
 use PrinsFrank\MeasurementUnit\Time\Hour;
 use PrinsFrank\MeasurementUnit\Time\Minute;
@@ -21,35 +19,7 @@ class TimeTest extends TestCase
     /**
      * @covers ::__construct
      */
-    public function testConstructWithSuppliedArithmeticOperationsInstance(): void
-    {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $time                 = new class (42.0, $arithmeticOperations) extends Time {
-            public static function getSymbol(): string
-            {
-                return 'unit';
-            }
-
-            public static function fromSecondValue(float $value, ArithmeticOperations $arithmeticOperations): TimeInterface
-            {
-                return new self($value, $arithmeticOperations);
-            }
-
-            public function toSecondValue(): float
-            {
-                return 21.0;
-            }
-        };
-
-        static::assertSame(42.0, $time->value);
-        static::assertSame($arithmeticOperations, $time->arithmeticOperations);
-    }
-
-    /**
-     * @covers ::__construct
-     */
-    public function testConstructWithoutSuppliedArithmeticOperationsInstance(): void
+    public function testConstruct(): void
     {
         $time = new class (42.0) extends Time {
             public static function getSymbol(): string
@@ -57,9 +27,9 @@ class TimeTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromSecondValue(float $value, ArithmeticOperations $arithmeticOperations): TimeInterface
+            public static function fromSecondValue(float $value): TimeInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toSecondValue(): float
@@ -69,7 +39,6 @@ class TimeTest extends TestCase
         };
 
         static::assertSame(42.0, $time->value);
-        static::assertInstanceOf(ArithmeticOperationsFloatingPoint::class, $time->arithmeticOperations);
     }
 
     /**
@@ -81,21 +50,15 @@ class TimeTest extends TestCase
      */
     public function testToUnit(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::exactly(3))
-            ->method('divide')
-            ->willReturn(33.0);
-
-        $time = new class (42.0, $arithmeticOperations) extends Time {
+        $time = new class (42.0) extends Time {
             public static function getSymbol(): string
             {
                 return '';
             }
 
-            public static function fromSecondValue(float $value, ArithmeticOperations $arithmeticOperations): TimeInterface
+            public static function fromSecondValue(float $value): TimeInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toSecondValue(): float
@@ -104,10 +67,11 @@ class TimeTest extends TestCase
             }
         };
 
-        static::assertEquals(new Day(33.0, $arithmeticOperations), $time->toDay());
-        static::assertEquals(new Hour(33.0, $arithmeticOperations), $time->toHour());
-        static::assertEquals(new Minute(33.0, $arithmeticOperations), $time->toMinute());
-        static::assertEquals(new Second(21.0, $arithmeticOperations), $time->toSecond());
+        static::assertInstanceOf(Day::class, $time->toDay());
+        static::assertInstanceOf(Hour::class, $time->toHour());
+        static::assertInstanceOf(Minute::class, $time->toMinute());
+        static::assertInstanceOf(Second::class, $time->toSecond());
+        static::assertEqualsWithDelta(21.0, $time->toSecond()->getValue(), 0.000001);
     }
 
     /**
@@ -121,9 +85,9 @@ class TimeTest extends TestCase
                 return 'unit';
             }
 
-            public static function fromSecondValue(float $value, ArithmeticOperations $arithmeticOperations): TimeInterface
+            public static function fromSecondValue(float $value): TimeInterface
             {
-                return new self($value, $arithmeticOperations);
+                return new self($value);
             }
 
             public function toSecondValue(): float

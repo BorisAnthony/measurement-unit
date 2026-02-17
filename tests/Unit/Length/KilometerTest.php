@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Length;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Length\Kilometer;
 
 /**
@@ -25,17 +24,8 @@ class KilometerTest extends TestCase
      */
     public function testFromMeterValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('divide')
-            ->with(42.0, 1000.0)
-            ->willReturn(0.042);
-
-        static::assertEquals(
-            new Kilometer(0.042, $arithmeticOperations),
-            Kilometer::fromMeterValue(42.0, $arithmeticOperations)
-        );
+        $kilometer = Kilometer::fromMeterValue(42.0);
+        static::assertEqualsWithDelta(0.042, $kilometer->getValue(), 0.000001);
     }
 
     /**
@@ -43,13 +33,6 @@ class KilometerTest extends TestCase
      */
     public function testToMeterValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('multiply')
-            ->with(42.0, 1000.0)
-            ->willReturn(42000.0);
-
-        static::assertSame(42000.0, (new Kilometer(42.0, $arithmeticOperations))->toMeterValue());
+        static::assertEqualsWithDelta(42000.0, (new Kilometer(42.0))->toMeterValue(), 0.000001);
     }
 }

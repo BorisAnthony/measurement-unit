@@ -24,7 +24,7 @@ class TemperatureTest extends TestCase
     /** @dataProvider temperatureInstances */
     public function testReversibility(Temperature $temperature): void
     {
-        static::assertEqualsWithDelta($temperature, $temperature::fromKelvinValue($temperature->toKelvinValue(), $temperature->arithmeticOperations), 0.000001);
+        static::assertEqualsWithDelta($temperature, $temperature::fromKelvinValue($temperature->toKelvinValue()), 0.000001);
     }
 
     /** @return iterable<class-string<Temperature>, array<Temperature>> */

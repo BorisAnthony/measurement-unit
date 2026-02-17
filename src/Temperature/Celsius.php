@@ -3,25 +3,21 @@ declare(strict_types=1);
 
 namespace PrinsFrank\MeasurementUnit\Temperature;
 
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
+use Brick\Math\BigRational;
 
 class Celsius extends Temperature
 {
     protected static string $defaultSymbol = '°C';
 
-    public static function fromKelvinValue(float $value, ArithmeticOperations $arithmeticOperations): self
+    public static function fromKelvinValue(float $value): self
     {
         return new self(
-            $arithmeticOperations->subtract(
-                $value,
-                273.15
-            ),
-            $arithmeticOperations
+            BigRational::of($value)->minus('273.15')->toFloat()
         );
     }
 
     public function toKelvinValue(): float
     {
-        return $this->arithmeticOperations->add($this->value, 273.15);
+        return BigRational::of($this->value)->plus('273.15')->toFloat();
     }
 }

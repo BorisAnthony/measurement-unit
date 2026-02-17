@@ -44,7 +44,7 @@ class LengthTest extends TestCase
     /** @dataProvider lengthInstances */
     public function testReversibility(Length $length): void
     {
-        static::assertEqualsWithDelta($length, $length::fromMeterValue($length->toMeterValue(), $length->arithmeticOperations), 0.000001);
+        static::assertEqualsWithDelta($length, $length::fromMeterValue($length->toMeterValue()), 0.000001);
     }
 
     /** @return iterable<class-string<Length>, array<Length>> */

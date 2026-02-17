@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Percentage;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Percentage\Percent;
 
 /**
@@ -35,14 +34,15 @@ class PercentTest extends TestCase
     public function testToDecimal(): void
     {
         $percent = new Percent(42.0);
-        static::assertSame(0.42, $percent->toDecimal());
+        static::assertEqualsWithDelta(0.42, $percent->toDecimal(), 0.000001);
     }
+
     /**
      * @covers ::toCoefficient
      */
     public function testToCoefficient(): void
     {
         $percent = new Percent(42.0);
-        static::assertSame(1.42, $percent->toCoefficient());
+        static::assertEqualsWithDelta(1.42, $percent->toCoefficient(), 0.000001);
     }
 }

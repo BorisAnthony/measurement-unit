@@ -34,7 +34,7 @@ class PressureTest extends TestCase
     /** @dataProvider pressureInstances */
     public function testReversibility(Pressure $pressure): void
     {
-        static::assertEqualsWithDelta($pressure, $pressure::fromPascalValue($pressure->toPascalValue(), $pressure->arithmeticOperations), 0.000001);
+        static::assertEqualsWithDelta($pressure, $pressure::fromPascalValue($pressure->toPascalValue()), 0.000001);
     }
 
     /** @return iterable<class-string<Pressure>, array<Pressure>> */

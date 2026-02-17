@@ -3,34 +3,21 @@ declare(strict_types=1);
 
 namespace PrinsFrank\MeasurementUnit\Temperature;
 
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
+use Brick\Math\BigRational;
 
 class Fahrenheit extends Temperature
 {
     protected static string $defaultSymbol = '°F';
 
-    public static function fromKelvinValue(float $value, ArithmeticOperations $arithmeticOperations): self
+    public static function fromKelvinValue(float $value): self
     {
         return new self(
-            $arithmeticOperations->subtract(
-                $arithmeticOperations->multiply(
-                    $arithmeticOperations->divide($value, 5),
-                    9
-                ),
-                459.67
-            ),
-            $arithmeticOperations
+            BigRational::of($value)->dividedBy(5)->multipliedBy(9)->minus('459.67')->toFloat()
         );
     }
 
     public function toKelvinValue(): float
     {
-        return $this->arithmeticOperations->divide(
-            $this->arithmeticOperations->multiply(
-                $this->arithmeticOperations->add($this->value, 459.67),
-                5
-            ),
-            9
-        );
+        return BigRational::of($this->value)->plus('459.67')->multipliedBy(5)->dividedBy(9)->toFloat();
     }
 }

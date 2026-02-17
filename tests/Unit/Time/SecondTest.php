@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Time;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Time\Second;
 
 /**
@@ -25,13 +24,8 @@ class SecondTest extends TestCase
      */
     public function testFromSecondValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-
-        static::assertEquals(
-            new Second(42.0, $arithmeticOperations),
-            Second::fromSecondValue(42.0, $arithmeticOperations)
-        );
+        $second = Second::fromSecondValue(42.0);
+        static::assertEqualsWithDelta(42.0, $second->getValue(), 0.000001);
     }
 
     /**
@@ -39,6 +33,6 @@ class SecondTest extends TestCase
      */
     public function testToSecondValue(): void
     {
-        static::assertSame(42.0, (new Second(42.0, $this->createMock(ArithmeticOperations::class)))->toSecondValue());
+        static::assertSame(42.0, (new Second(42.0))->toSecondValue());
     }
 }

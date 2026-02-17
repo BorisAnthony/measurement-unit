@@ -3,15 +3,13 @@ declare(strict_types=1);
 
 namespace PrinsFrank\MeasurementUnit\Temperature;
 
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
-
 class Kelvin extends Temperature
 {
     protected static string $defaultSymbol = 'K';
 
-    public static function fromKelvinValue(float $value, ArithmeticOperations $arithmeticOperations): self
+    public static function fromKelvinValue(float $value): self
     {
-        return new self($value, $arithmeticOperations);
+        return new self($value);
     }
 
     public function toKelvinValue(): float

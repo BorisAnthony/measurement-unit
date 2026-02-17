@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Pressure;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Pressure\Torr;
 
 /**
@@ -25,17 +24,8 @@ class TorrTest extends TestCase
      */
     public function testFromPascalValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('divide')
-            ->with(42.0, 133.322368421)
-            ->willReturn(0.315029);
-
-        static::assertEquals(
-            new Torr(0.315029, $arithmeticOperations),
-            Torr::fromPascalValue(42.0, $arithmeticOperations)
-        );
+        $torr = Torr::fromPascalValue(42.0);
+        static::assertEqualsWithDelta(0.315026, $torr->getValue(), 0.0001);
     }
 
     /**
@@ -43,13 +33,6 @@ class TorrTest extends TestCase
      */
     public function testToPascalValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('multiply')
-            ->with(42.0, 133.322368421)
-            ->willReturn(5599.53947368);
-
-        static::assertSame(5599.53947368, (new Torr(42.0, $arithmeticOperations))->toPascalValue());
+        static::assertEqualsWithDelta(5599.53947368, (new Torr(42.0))->toPascalValue(), 0.000001);
     }
 }

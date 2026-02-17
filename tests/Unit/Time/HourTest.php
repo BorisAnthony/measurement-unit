@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Time;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Time\Hour;
 
 /**
@@ -25,17 +24,8 @@ class HourTest extends TestCase
      */
     public function testFromSecondValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('divide')
-            ->with(42.0, 3600)
-            ->willReturn(0.01166666666);
-
-        static::assertEquals(
-            new Hour(0.01166666666, $arithmeticOperations),
-            Hour::fromSecondValue(42.0, $arithmeticOperations)
-        );
+        $hour = Hour::fromSecondValue(42.0);
+        static::assertEqualsWithDelta(0.01166666666, $hour->getValue(), 0.000001);
     }
 
     /**
@@ -43,13 +33,6 @@ class HourTest extends TestCase
      */
     public function testToSecondValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('multiply')
-            ->with(42.0, 3600)
-            ->willReturn(151200.0);
-
-        static::assertSame(151200.0, (new Hour(42.0, $arithmeticOperations))->toSecondValue());
+        static::assertEqualsWithDelta(151200.0, (new Hour(42.0))->toSecondValue(), 0.000001);
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Pressure;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Pressure\Pascal;
 
 /**
@@ -26,13 +25,8 @@ class PascalTest extends TestCase
      */
     public function testFromPascalValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-
-        static::assertEquals(
-            new Pascal(42.0, $arithmeticOperations),
-            Pascal::fromPascalValue(42.0, $arithmeticOperations)
-        );
+        $pascal = Pascal::fromPascalValue(42.0);
+        static::assertEqualsWithDelta(42.0, $pascal->getValue(), 0.000001);
     }
 
     /**
@@ -40,8 +34,6 @@ class PascalTest extends TestCase
      */
     public function testToPascalValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        static::assertSame(42.0, (new Pascal(42.0, $arithmeticOperations))->toPascalValue());
+        static::assertSame(42.0, (new Pascal(42.0))->toPascalValue());
     }
 }

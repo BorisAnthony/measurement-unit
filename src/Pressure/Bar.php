@@ -3,19 +3,21 @@ declare(strict_types=1);
 
 namespace PrinsFrank\MeasurementUnit\Pressure;
 
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
+use Brick\Math\BigRational;
 
 class Bar extends Pressure
 {
     protected static string $defaultSymbol = 'bar';
 
-    public static function fromPascalValue(float $value, ArithmeticOperations $arithmeticOperations): self
+    public static function fromPascalValue(float $value): self
     {
-        return new self($arithmeticOperations->divide($value, 100000), $arithmeticOperations);
+        return new self(
+            BigRational::of($value)->dividedBy('100000')->toFloat()
+        );
     }
 
     public function toPascalValue(): float
     {
-        return $this->arithmeticOperations->multiply($this->value, 100000);
+        return BigRational::of($this->value)->multipliedBy('100000')->toFloat();
     }
 }

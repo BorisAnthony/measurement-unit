@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Pressure;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Pressure\Bar;
 
 /**
@@ -25,17 +24,8 @@ class BarTest extends TestCase
      */
     public function testFromPascalValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('divide')
-            ->with(42.0, 100000)
-            ->willReturn(0.00042);
-
-        static::assertEquals(
-            new Bar(0.00042, $arithmeticOperations),
-            Bar::fromPascalValue(42.0, $arithmeticOperations)
-        );
+        $bar = Bar::fromPascalValue(42.0);
+        static::assertEqualsWithDelta(0.00042, $bar->getValue(), 0.000001);
     }
 
     /**
@@ -43,13 +33,6 @@ class BarTest extends TestCase
      */
     public function testToPascalValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('multiply')
-            ->with(42.0, 100000)
-            ->willReturn(4200000.0);
-
-        static::assertSame(4200000.0, (new Bar(42.0, $arithmeticOperations))->toPascalValue());
+        static::assertEqualsWithDelta(4200000.0, (new Bar(42.0))->toPascalValue(), 0.000001);
     }
 }

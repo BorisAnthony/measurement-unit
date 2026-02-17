@@ -22,7 +22,7 @@ class WeightTest extends TestCase
     /** @dataProvider weightInstances */
     public function testReversibility(Weight $weight): void
     {
-        static::assertEqualsWithDelta($weight, $weight::fromKilogramValue($weight->toKilogramValue(), $weight->arithmeticOperations), 0.000001);
+        static::assertEqualsWithDelta($weight, $weight::fromKilogramValue($weight->toKilogramValue()), 0.000001);
     }
 
     /** @return iterable<class-string<Weight>, array<Weight>> */

@@ -24,7 +24,7 @@ class TimeTest extends TestCase
     /** @dataProvider timeInstances */
     public function testReversibility(Time $time): void
     {
-        static::assertEqualsWithDelta($time, $time::fromSecondValue($time->toSecondValue(), $time->arithmeticOperations), 0.000001);
+        static::assertEqualsWithDelta($time, $time::fromSecondValue($time->toSecondValue()), 0.000001);
     }
 
     /** @return iterable<class-string<Time>, array<Time>> */

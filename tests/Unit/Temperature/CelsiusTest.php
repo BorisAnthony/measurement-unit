@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Temperature;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Temperature\Celsius;
 
 /**
@@ -25,17 +24,8 @@ class CelsiusTest extends TestCase
      */
     public function testFromKelvinValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('subtract')
-            ->with(42.0, 273.15)
-            ->willReturn(-231.15);
-
-        static::assertEquals(
-            new Celsius(-231.15, $arithmeticOperations),
-            Celsius::fromKelvinValue(42.0, $arithmeticOperations)
-        );
+        $celsius = Celsius::fromKelvinValue(42.0);
+        static::assertEqualsWithDelta(-231.15, $celsius->getValue(), 0.000001);
     }
 
     /**
@@ -43,13 +33,6 @@ class CelsiusTest extends TestCase
      */
     public function testToKelvinValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        $arithmeticOperations->expects(self::once())
-            ->method('add')
-            ->with(42.0, 273.15)
-            ->willReturn(315.15);
-
-        static::assertSame(315.15, (new Celsius(42.0, $arithmeticOperations))->toKelvinValue());
+        static::assertEqualsWithDelta(315.15, (new Celsius(42.0))->toKelvinValue(), 0.000001);
     }
 }

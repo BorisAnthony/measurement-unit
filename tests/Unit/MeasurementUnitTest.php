@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\MeasurementUnit;
 use PrinsFrank\MeasurementUnit\MeasurementUnitInterface;
 
@@ -42,7 +41,7 @@ class MeasurementUnitTest extends TestCase
 
         static::assertSame('unit', $unit->getInstanceSymbol());
 
-        $unitWithCustomSymbol = new class (42.0, null, 'custom') extends MeasurementUnit {
+        $unitWithCustomSymbol = new class (42.0, 'custom') extends MeasurementUnit {
             public static function getSymbol(): string
             {
                 return 'unit';
@@ -166,7 +165,7 @@ class MeasurementUnitTest extends TestCase
      */
     public function testFormattingWithCustomSymbol(): void
     {
-        $unit = new class (42.0, null, 'custom') extends MeasurementUnit {
+        $unit = new class (42.0, 'custom') extends MeasurementUnit {
             public static function getSymbol(): string
             {
                 return 'unit';

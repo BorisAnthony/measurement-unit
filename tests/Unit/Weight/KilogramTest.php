@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Weight;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Weight\Kilogram;
 
 /**
@@ -25,13 +24,8 @@ class KilogramTest extends TestCase
      */
     public function testFromMeterPerSecondValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-
-        static::assertEquals(
-            new Kilogram(42.0, $arithmeticOperations),
-            Kilogram::fromKilogramValue(42.0, $arithmeticOperations)
-        );
+        $kilogram = Kilogram::fromKilogramValue(42.0);
+        static::assertEqualsWithDelta(42.0, $kilogram->getValue(), 0.000001);
     }
 
     /**
@@ -39,6 +33,6 @@ class KilogramTest extends TestCase
      */
     public function testToMeterPerSecondValue(): void
     {
-        static::assertSame(42.0, (new Kilogram(42.0, $this->createMock(ArithmeticOperations::class)))->toKilogramValue());
+        static::assertSame(42.0, (new Kilogram(42.0))->toKilogramValue());
     }
 }

@@ -3,25 +3,21 @@ declare(strict_types=1);
 
 namespace PrinsFrank\MeasurementUnit\Temperature;
 
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
+use Brick\Math\BigRational;
 
 class Rankine extends Temperature
 {
     protected static string $defaultSymbol = '°R';
 
-    public static function fromKelvinValue(float $value, ArithmeticOperations $arithmeticOperations): self
+    public static function fromKelvinValue(float $value): self
     {
         return new self(
-            $arithmeticOperations->multiply(
-                $arithmeticOperations->divide($value, 5),
-                9
-            ),
-            $arithmeticOperations
+            BigRational::of($value)->dividedBy(5)->multipliedBy(9)->toFloat()
         );
     }
 
     public function toKelvinValue(): float
     {
-        return $this->arithmeticOperations->divide($this->arithmeticOperations->multiply($this->value, 5), 9);
+        return BigRational::of($this->value)->multipliedBy(5)->dividedBy(9)->toFloat();
     }
 }

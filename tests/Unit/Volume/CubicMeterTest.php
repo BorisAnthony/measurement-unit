@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Volume;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Volume\CubicMeter;
 
 /**
@@ -25,13 +24,8 @@ class CubicMeterTest extends TestCase
      */
     public function testFromCubicMeterValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-
-        static::assertEquals(
-            new CubicMeter(42.0, $arithmeticOperations),
-            CubicMeter::fromCubicMeterValue(42.0, $arithmeticOperations)
-        );
+        $cubicMeter = CubicMeter::fromCubicMeterValue(42.0);
+        static::assertEqualsWithDelta(42.0, $cubicMeter->getValue(), 0.000001);
     }
 
     /**
@@ -39,6 +33,6 @@ class CubicMeterTest extends TestCase
      */
     public function testToCubicMeterValue(): void
     {
-        static::assertSame(42.0, (new CubicMeter(42.0, $this->createMock(ArithmeticOperations::class)))->toCubicMeterValue());
+        static::assertSame(42.0, (new CubicMeter(42.0))->toCubicMeterValue());
     }
 }

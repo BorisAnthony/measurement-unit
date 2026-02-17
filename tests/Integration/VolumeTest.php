@@ -34,7 +34,7 @@ class VolumeTest extends TestCase
     /** @dataProvider volumeInstances */
     public function testReversibility(Volume $volume): void
     {
-        static::assertEqualsWithDelta($volume, $volume::fromCubicMeterValue($volume->toCubicMeterValue(), $volume->arithmeticOperations), 0.000001);
+        static::assertEqualsWithDelta($volume, $volume::fromCubicMeterValue($volume->toCubicMeterValue()), 0.000001);
     }
 
     /** @return iterable<class-string<Volume>, array<Volume>> */

@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PrinsFrank\MeasurementUnit\Tests\Unit\Angle;
 
 use PHPUnit\Framework\TestCase;
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
 use PrinsFrank\MeasurementUnit\Angle\Radian;
 
 /**
@@ -25,13 +24,8 @@ class RadianTest extends TestCase
      */
     public function testFromRadianValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-
-        static::assertEquals(
-            new Radian(42.0, $arithmeticOperations),
-            Radian::fromRadianValue(42.0, $arithmeticOperations)
-        );
+        $radian = Radian::fromRadianValue(42.0);
+        static::assertEqualsWithDelta(42.0, $radian->getValue(), 0.000001);
     }
 
     /**
@@ -39,8 +33,6 @@ class RadianTest extends TestCase
      */
     public function testToRadianValue(): void
     {
-        /** @var ArithmeticOperations&\PHPUnit\Framework\MockObject\MockObject $arithmeticOperations */
-        $arithmeticOperations = $this->createMock(ArithmeticOperations::class);
-        static::assertSame(42.0, (new Radian(42.0, $arithmeticOperations))->toRadianValue());
+        static::assertSame(42.0, (new Radian(42.0))->toRadianValue());
     }
 }

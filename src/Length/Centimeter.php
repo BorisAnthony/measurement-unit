@@ -3,19 +3,21 @@ declare(strict_types=1);
 
 namespace PrinsFrank\MeasurementUnit\Length;
 
-use PrinsFrank\ArithmeticOperations\ArithmeticOperations;
+use Brick\Math\BigRational;
 
 class Centimeter extends Length
 {
     protected static string $defaultSymbol = 'cm';
 
-    public static function fromMeterValue(float $value, ArithmeticOperations $arithmeticOperations): self
+    public static function fromMeterValue(float $value): self
     {
-        return new self($arithmeticOperations->divide($value, 0.01), $arithmeticOperations);
+        return new self(
+            BigRational::of($value)->dividedBy('0.01')->toFloat()
+        );
     }
 
     public function toMeterValue(): float
     {
-        return $this->arithmeticOperations->multiply($this->value, 0.01);
+        return BigRational::of($this->value)->multipliedBy('0.01')->toFloat();
     }
 }
